@@ -39,23 +39,6 @@ bash <(curl -Ls https://raw.githubusercontent.com/xZz404/SoloPanel/main/install.
 
 Повторный запуск безопасен: существующий `config.json` не перезаписывается, geo-файлы не откатываются на более старые.
 
-### Первый релиз
-
-Установка через одну строку требует опубликованного GitHub Release с файлами:
-
-```text
-spl-linux-amd64
-spl-linux-arm64
-spl-checksums.txt
-```
-
-Они собираются workflow `.github/workflows/release.yml` при пуше тега:
-
-```bash
-git tag v0.1.1
-git push origin v0.1.1
-```
-
 ## TUI
 
 Запуск:
