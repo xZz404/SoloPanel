@@ -76,6 +76,9 @@ func (ui *UI) saveEditor() {
 		if apply.RestartErr != nil {
 			message += "\n\nКонфигурация сохранена, но перезапуск xray не удался: " + apply.RestartErr.Error()
 		}
+		if apply.FirewallErr != nil {
+			message += "\n\nUFW: " + apply.FirewallErr.Error()
+		}
 		ui.alert("config.json", message)
 		return
 	}
@@ -102,6 +105,9 @@ func (ui *UI) saveEditor() {
 			} else if applyResult {
 				msg += "\nxray перезапущен."
 			}
+			if apply.FirewallErr != nil {
+				msg += "\n\nUFW: " + apply.FirewallErr.Error()
+			}
 			ui.alert("Inbound", msg)
 		}
 	} else {
@@ -118,6 +124,9 @@ func (ui *UI) saveEditor() {
 				msg += "\n\nПерезапуск xray не удался: " + apply.RestartErr.Error()
 			} else if applyResult {
 				msg += "\nxray перезапущен."
+			}
+			if apply.FirewallErr != nil {
+				msg += "\n\nUFW: " + apply.FirewallErr.Error()
 			}
 			ui.alert("Outbound", msg)
 		}
@@ -239,6 +248,9 @@ func (ui *UI) externalConfigFromDashboard() {
 	}
 	if apply.RestartErr != nil {
 		message += "\n\nПерезапуск xray не удался: " + apply.RestartErr.Error()
+	}
+	if apply.FirewallErr != nil {
+		message += "\n\nUFW: " + apply.FirewallErr.Error()
 	}
 	ui.alert("config.json", message)
 }

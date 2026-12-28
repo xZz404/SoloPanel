@@ -349,6 +349,9 @@ func (ui *UI) createPresetNode(kind string, preset config.Preset, values map[str
 	if apply.RestartErr != nil {
 		message += "\n\nКонфигурация сохранена, но перезапуск xray не удался: " + apply.RestartErr.Error()
 	}
+	if apply.FirewallErr != nil {
+		message += "\n\nUFW: " + apply.FirewallErr.Error()
+	}
 	ui.alert("Новый узел", message)
 }
 

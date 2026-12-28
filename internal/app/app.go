@@ -15,6 +15,7 @@ import (
 	"time"
 
 	"github.com/xZz404/SoloPanel/internal/config"
+	"github.com/xZz404/SoloPanel/internal/security"
 	"github.com/xZz404/SoloPanel/internal/share"
 	"github.com/xZz404/SoloPanel/internal/state"
 	"github.com/xZz404/SoloPanel/internal/system"
@@ -74,12 +75,13 @@ func override(target *string, env string) {
 
 // App is the service layer used by both CLI and TUI.
 type App struct {
-	Paths   Paths
-	Xray    *xray.Client
-	System  *system.Manager
-	Store   *state.Store
-	Updater *updater.Updater
-	HTTP    *http.Client
+	Paths    Paths
+	Xray     *xray.Client
+	System   *system.Manager
+	Store    *state.Store
+	Updater  *updater.Updater
+	HTTP     *http.Client
+	Security *security.Manager
 }
 
 // New creates an application for paths.
@@ -89,6 +91,7 @@ func New(paths Paths) (*App, error) {
 		return nil, err
 	}
 	xrayClient := xray.New(paths.XrayBinary)
+	securityManager := security.New(store, paths.Service)
 	systemManager := system.New()
 	httpClient := &http.Client{Timeout: 10 * time.Minute}
 	updaterClient := &updater.Updater{
@@ -103,20 +106,22 @@ func New(paths Paths) (*App, error) {
 		TimerName:   paths.TimerName,
 	}
 	return &App{
-		Paths:   paths,
-		Xray:    xrayClient,
-		System:  systemManager,
-		Store:   store,
-		Updater: updaterClient,
-		HTTP:    httpClient,
+		Paths:    paths,
+		Xray:     xrayClient,
+		System:   systemManager,
+		Store:    store,
+		Security: securityManager,
+		Updater:  updaterClient,
+		HTTP:     httpClient,
 	}, nil
 }
 
 // ApplyResult reports a config write and an optional service restart.
 type ApplyResult struct {
-	Backup     string
-	Restarted  bool
-	RestartErr error
+	Backup      string
+	Restarted   bool
+	RestartErr  error
+	FirewallErr error
 }
 
 // LoadConfig reads the current Xray config.
@@ -161,7 +166,8 @@ func (a *App) ValidateConfigBytes(ctx context.Context, data []byte) error {
 // ApplyConfigBytes validates, backs up and atomically replaces config.json.
 func (a *App) ApplyConfigBytes(ctx context.Context, data []byte, restart bool) (ApplyResult, error) {
 	result := ApplyResult{}
-	if _, err := config.Parse(data); err != nil {
+	cfg, err := config.Parse(data)
+	if err != nil {
 		return result, err
 	}
 	if err := a.ValidateConfigBytes(ctx, data); err != nil {
@@ -181,6 +187,9 @@ func (a *App) ApplyConfigBytes(ctx context.Context, data []byte, restart bool) (
 	}
 	if err := atomicWrite(a.Paths.ConfigFile, data, 0o600); err != nil {
 		return result, err
+	}
+	if a.Security != nil {
+		_, result.FirewallErr = a.Security.SyncUFWIfActive(ctx, cfg)
 	}
 	result.Restarted, result.RestartErr = a.restartIfActive(ctx, restart)
 	return result, nil

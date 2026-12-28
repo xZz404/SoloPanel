@@ -123,6 +123,9 @@ func (ui *UI) showRuleForm() {
 		if apply.RestartErr != nil {
 			message += "\n\nПравило сохранено, но перезапуск xray не удался: " + apply.RestartErr.Error()
 		}
+		if apply.FirewallErr != nil {
+			message += "\n\nUFW: " + apply.FirewallErr.Error()
+		}
 		ui.alert("Routing", message)
 	})
 	form.AddButton("Отмена", ui.closeModal)
@@ -165,6 +168,9 @@ func (ui *UI) deleteSelectedRule() {
 		text := "Правило удалено."
 		if apply.RestartErr != nil {
 			text += "\n\nПравило удалено, но перезапуск xray не удался: " + apply.RestartErr.Error()
+		}
+		if apply.FirewallErr != nil {
+			text += "\n\nUFW: " + apply.FirewallErr.Error()
 		}
 		ui.alert("Routing", text)
 	})

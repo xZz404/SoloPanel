@@ -56,7 +56,7 @@ func (ui *UI) showUpdates() {
 	b.WriteString("\n[::b]Действия[-]\n")
 	b.WriteString("  [yellow]c[-] обновить Xray-core с GitHub (XTLS/Xray-core)\n")
 	b.WriteString("  [yellow]g[-] обновить geoip.dat и geosite.dat\n")
-	b.WriteString("  [yellow]s[-] обновить SoloPanel из GitHub Releases\n")
+	b.WriteString("  [yellow]s[-] обновить панель SoloPanel из GitHub Releases\n")
 	b.WriteString("  [yellow]t[-] включить/выключить systemd timer\n")
 	b.WriteString("  [yellow]r[-] обновить эту страницу   [yellow]F6[-] источники и настройки\n")
 	if settings.GeoSource == "custom" {
@@ -140,10 +140,10 @@ func (ui *UI) confirmUpdateGeo() {
 }
 
 func (ui *UI) confirmUpdateSelf() {
-	ui.confirm("Обновить SoloPanel?",
+	ui.confirm("Обновить панель SoloPanel?",
 		"Будет скачан последний релиз SoloPanel для этой архитектуры. Запущенный процесс продолжит работать на старой версии до перезапуска spl.",
 		func() {
-			ui.runAsync("Обновление SoloPanel", func(ctx context.Context, progress func(string)) (string, error) {
+			ui.runAsync("Обновление панели SoloPanel", func(ctx context.Context, progress func(string)) (string, error) {
 				result, err := ui.svc.UpdateSelf(ctx, false, progress)
 				if err != nil {
 					return "", err

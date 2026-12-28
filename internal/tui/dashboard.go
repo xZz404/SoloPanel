@@ -106,7 +106,7 @@ func (ui *UI) showDashboard() {
 		SetWrap(true).
 		SetText(b.String())
 	body.SetBorder(true).SetTitle(title(" Дашборд "))
-	ui.setPage(pageDashboard, body, "F2-F6 разделы • g обновить статус • Ctrl+C выход")
+	ui.setPage(pageDashboard, body, "F2-F7 разделы • g обновить статус • Ctrl+C выход")
 }
 
 func (ui *UI) handleDashboardKey(r rune) {

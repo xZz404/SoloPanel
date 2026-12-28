@@ -6,7 +6,6 @@ import (
 
 	"github.com/rivo/tview"
 
-	"github.com/xZz404/SoloPanel/internal/state"
 	"github.com/xZz404/SoloPanel/internal/updater"
 )
 
@@ -106,13 +105,17 @@ func (ui *UI) showSettingsForm() {
 			ui.alert("Настройки", "GitHub-репозиторий должен иметь вид owner/repo.")
 			return
 		}
-		updated := state.Settings{
-			PublicHost: newHost,
-			GeoSource:  geoSource,
-			GeoIPURL:   geoIPURL,
-			GeoSiteURL: geoSiteURL,
-			Repository: repo,
+		updated, err := ui.svc.GetSettings()
+		if err != nil {
+			ui.closeModal()
+			ui.alert("Настройки", err.Error())
+			return
 		}
+		updated.PublicHost = newHost
+		updated.GeoSource = geoSource
+		updated.GeoIPURL = geoIPURL
+		updated.GeoSiteURL = geoSiteURL
+		updated.Repository = repo
 		if err := ui.svc.SaveSettings(updated); err != nil {
 			ui.closeModal()
 			ui.alert("Настройки", err.Error())

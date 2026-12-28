@@ -21,6 +21,7 @@ const (
 	pageRouting   = "routing"
 	pageUpdates   = "updates"
 	pageSettings  = "settings"
+	pageSecurity  = "security"
 	pageConfig    = "config-edit"
 	pageNode      = "node-edit"
 	pageLogs      = "logs"
@@ -64,7 +65,7 @@ func (ui *UI) setup() {
 	ui.pages = tview.NewPages()
 	ui.header = tview.NewTextView().SetDynamicColors(true)
 	ui.header.SetText(fmt.Sprintf(
-		"[black:yellow] SoloPanel %s [white:black]  F1 Дашборд  F2 Inbounds  F3 Outbounds  F4 Routing  F5 Обновления  F6 Настройки  [white:black] Ctrl+C — выход ",
+		"[black:yellow] SoloPanel %s [white:black]  F1 Дашборд  F2 Inbounds  F3 Outbounds  F4 Routing  F5 Обновления  F6 Настройки  F7 Безопасность  [white:black] Ctrl+C — выход ",
 		version.Version,
 	))
 	ui.footer = tview.NewTextView().SetDynamicColors(true)
@@ -218,7 +219,7 @@ func (ui *UI) handleKey(event *tcell.EventKey) *tcell.EventKey {
 		case tcell.KeyF4:
 			ui.externalEditCurrent()
 			return nil
-		case tcell.KeyF1, tcell.KeyF2, tcell.KeyF3, tcell.KeyF5, tcell.KeyF6:
+		case tcell.KeyF1, tcell.KeyF2, tcell.KeyF3, tcell.KeyF5, tcell.KeyF6, tcell.KeyF7:
 			return nil
 		}
 		return event
@@ -243,6 +244,9 @@ func (ui *UI) handleKey(event *tcell.EventKey) *tcell.EventKey {
 	case tcell.KeyF6:
 		ui.showSettings()
 		return nil
+	case tcell.KeyF7:
+		ui.showSecurity()
+		return nil
 	case tcell.KeyEscape:
 		ui.showDashboard()
 		return nil
@@ -261,6 +265,8 @@ func (ui *UI) handleKey(event *tcell.EventKey) *tcell.EventKey {
 		ui.handleUpdatesKey(event.Rune())
 	case pageSettings:
 		ui.handleSettingsKey(event.Rune())
+	case pageSecurity:
+		ui.handleSecurityKey(event.Rune())
 	}
 	return event
 }

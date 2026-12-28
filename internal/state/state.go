@@ -13,11 +13,12 @@ import (
 
 // Settings is persisted as JSON.
 type Settings struct {
-	PublicHost string `json:"public_host,omitempty"`
-	GeoSource  string `json:"geo_source,omitempty"`
-	GeoIPURL   string `json:"geoip_url,omitempty"`
-	GeoSiteURL string `json:"geosite_url,omitempty"`
-	Repository string `json:"repository,omitempty"`
+	PublicHost      string   `json:"public_host,omitempty"`
+	GeoSource       string   `json:"geo_source,omitempty"`
+	GeoIPURL        string   `json:"geoip_url,omitempty"`
+	GeoSiteURL      string   `json:"geosite_url,omitempty"`
+	Repository      string   `json:"repository,omitempty"`
+	UFWManagedPorts []string `json:"ufw_managed_ports,omitempty"`
 }
 
 // Defaults returns the default settings.

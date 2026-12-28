@@ -350,6 +350,15 @@ main() {
 		warn "systemd не запущен: юниты установлены, но служба не запущена"
 	fi
 
+	local ufw_state=""
+	if command -v ufw >/dev/null 2>&1; then
+		ufw_state="$(ufw status 2>/dev/null || true)"
+	fi
+	if [[ "$ufw_state" == *"Status: active"* ]]; then
+		log "Синхронизация портов Xray с UFW"
+		"$SPL_BIN" security sync || warn "не удалось синхронизировать порты UFW"
+	fi
+
 	local link=""
 	if link="$("$SPL_BIN" link 2>/dev/null)"; then
 		printf '\n\033[1;32mSoloPanel установлен.\033[0m\n'
@@ -363,6 +372,7 @@ main() {
 		warn "готовую ссылку не удалось построить; запустите: spl link --host ВАШ_IP"
 	fi
 	printf 'Автообновление geo-баз: выключено; включите в TUI (F5 -> t) или: spl timer enable\n'
+	printf 'Безопасность: UFW и Fail2ban включаются в TUI (F7) или: spl security enable ufw|fail2ban|all\n'
 }
 
 if [[ "${BASH_SOURCE[0]}" == "${0}" ]]; then

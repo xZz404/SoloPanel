@@ -36,6 +36,12 @@ const usageText = `SoloPanel — консольный менеджер одно�
                               обновить geoip.dat и geosite.dat
   spl update-self [--force] [--quiet]
                               обновить сам SoloPanel с GitHub Releases
+  spl update-panel [--force] [--quiet]
+                              обновить панель SoloPanel (алиас update-self)
+  spl security status
+  spl security enable|disable ufw|fail2ban|all
+  spl security sync
+                              управлять UFW и fail2ban
   spl timer enable|disable|status
                               управлять systemd timer автообновления geo
   spl init [--port N] [--host HOST] [--target host:port] [--sni HOST]
@@ -70,6 +76,10 @@ func Run(args []string, stdout, stderr io.Writer) int {
 		return cmdUpdateGeo(args[1:], stdout, stderr)
 	case "update-self":
 		return cmdUpdateSelf(args[1:], stdout, stderr)
+	case "update-panel", "self-update":
+		return cmdUpdateSelf(args[1:], stdout, stderr)
+	case "security":
+		return cmdSecurity(args[1:], stdout, stderr)
 	case "timer":
 		return cmdTimer(args[1:], stdout, stderr)
 	case "init":
