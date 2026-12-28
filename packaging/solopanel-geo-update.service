@@ -1,0 +1,11 @@
+[Unit]
+Description=SoloPanel: update Xray geo databases
+Documentation=https://github.com/xZz404/SoloPanel
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/spl update-geo --quiet
+Nice=10
+
